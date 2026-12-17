@@ -9,12 +9,17 @@ import AddDoctor from './pages/AddDoctors'
 import Appointment from './pages/Appointment'
 import Prescription from './pages/Prescriptions'
 import AddPrescription from './pages/AddPrescription'
+import SignUp from './pages/Signup'
+import ForgotPassword from './pages/ForgotPassword'
 function App() {
   return (
   <BrowserRouter>
       <Routes>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/sign-up" element={<SignUp />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+
         <Route path="/addPatient" element={<AddPatient />} />
         <Route path="/addDoctor" element={<AddDoctor/>} />
         <Route path="/appointment" element={<Appointment/>} />

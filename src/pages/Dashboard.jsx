@@ -1,22 +1,13 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
-    AppBar,
     Avatar,
-    Badge,
     Box,
     Card,
     CardContent,
     CssBaseline,
-    Divider,
-    Drawer,
     IconButton,
-    List,
-    ListItemButton,
-    ListItemIcon,
-    ListItemText,
-    Toolbar,
     Typography,
     Grid,
     Paper,
@@ -27,69 +18,52 @@ import {
     TableContainer,
     TableHead,
     TableRow,
-    Menu,
-    MenuItem,
 } from "@mui/material";
 
 import {
-    Dashboard as DashboardIcon,
     People,
     MedicalServices,
     CalendarMonth,
     Medication,
-    Assessment,
-    Settings,
-    Logout,
-    Notifications,
-    Search,
     MoreVert,
     TrendingUp,
     EventAvailable,
-    LocalHospital,
     PersonAdd,
 } from "@mui/icons-material";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import Sidebar from "../componets/Sidebar";
 import Header from "../componets/Header";
-
-const drawerWidth = 250;
-
-
-const appointments = [
-    {
-        patient: "Rahul Sharma",
-        doctor: "Dr. Amit Verma",
-        time: "09:30 AM",
-        type: "General",
-        status: "Confirmed",
-    },
-    {
-        patient: "Priya Singh",
-        doctor: "Dr. Neha Patel",
-        time: "10:30 AM",
-        type: "Dental",
-        status: "Pending",
-    },
-    {
-        patient: "Aman Gupta",
-        doctor: "Dr. Raj Mehta",
-        time: "12:00 PM",
-        type: "Cardiology",
-        status: "Confirmed",
-    },
-    {
-        patient: "Sneha Jain",
-        doctor: "Dr. Kavita Sharma",
-        time: "02:30 PM",
-        type: "General",
-        status: "Cancelled",
-    },
-];
+import { apiRequest } from "../services/api";
 
 function Dashboard() {
-    const navitage = useNavigate()
+    const [appointments, setAppointments] = useState([]);
+    const [counts, setCounts] = useState({ patients: 0, doctors: 0 });
+    const [loadError, setLoadError] = useState("");
 
-
+    useEffect(() => {
+        Promise.all([
+            apiRequest("/api/appointment"),
+            apiRequest("/api/patients"),
+            apiRequest("/api/doctors"),
+        ]).then(([appointmentResult, patientResult, doctorResult]) => {
+            const patients = patientResult.patients || [];
+            const doctors = doctorResult.doctors || [];
+            setCounts({ patients: patients.length, doctors: doctors.length });
+            setAppointments((appointmentResult.appointments || []).map((item) => {
+                const patientId = item.patientId?.toString?.() || item.patientId;
+                const doctorId = item.doctorId?.toString?.() || item.doctorId;
+                const patient = patients.find((person) => (person._id?.toString?.() || person._id) === patientId);
+                const doctor = doctors.find((person) => (person._id?.toString?.() || person._id) === doctorId);
+                return {
+                    patient: [patient?.firstName, patient?.lastName].filter(Boolean).join(" ") || "—",
+                    doctor: [doctor?.firstName, doctor?.lastName].filter(Boolean).join(" ") || "—",
+                    time: item.time || "—",
+                    type: item.type || "—",
+                    status: item.status || "Pending",
+                };
+            }));
+        }).catch((error) => setLoadError(error.message));
+    }, []);
 
 
     return (
@@ -131,8 +105,8 @@ function Dashboard() {
                     <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
                         <StatCard
                             title="Total Patients"
-                            value="2,450"
-                            change="+12.5%"
+                            value={counts.patients.toLocaleString()}
+                            change="Current total"
                             icon={<People />}
                         />
                     </Grid>
@@ -140,8 +114,8 @@ function Dashboard() {
                     <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
                         <StatCard
                             title="Total Doctors"
-                            value="48"
-                            change="+4.2%"
+                            value={counts.doctors.toLocaleString()}
+                            change="Current total"
                             icon={<MedicalServices />}
                         />
                     </Grid>
@@ -149,8 +123,8 @@ function Dashboard() {
                     <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
                         <StatCard
                             title="Appointments"
-                            value="186"
-                            change="+8.7%"
+                            value={appointments.length.toLocaleString()}
+                            change="Current total"
                             icon={<CalendarMonth />}
                         />
                     </Grid>
@@ -158,8 +132,8 @@ function Dashboard() {
                     <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
                         <StatCard
                             title="Revenue"
-                            value="₹2.45L"
-                            change="+15.4%"
+                            value="—"
+                            change="Not tracked"
                             icon={<TrendingUp />}
                         />
                     </Grid>
@@ -315,6 +289,7 @@ function Dashboard() {
                     </Grid>
                 </Grid>
 
+                {loadError && <Typography color="error" sx={{ mb: 2 }}>{loadError}</Typography>}
                 {/* Appointments */}
                 <Paper
                     elevation={0}

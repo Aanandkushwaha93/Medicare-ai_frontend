@@ -1,5 +1,5 @@
 import { useActionState, useState } from "react";
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import Swal from "sweetalert2";
 
 import {
@@ -11,6 +11,7 @@ import {
   Typography,
   InputAdornment,
   IconButton,
+  Stack,
 } from "@mui/material";
 
 import {
@@ -21,6 +22,7 @@ import {
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { apiRequest } from "../services/api";
 
 
 const schema = z.object({
@@ -53,25 +55,13 @@ function Login() {
 
     try {
 
-      const response = await fetch(
-        "http://localhost:2300/login",
-        {
-          method: "POST",
-
-          headers: {
-            "Content-Type": "application/json",
-          },
-
-          body: JSON.stringify({
-            email,
-            password,
-          }),
-        }
-      );
-
-      const data = await response.json();
+      const data = await apiRequest("/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
 
       if (data.success) {
+        localStorage.setItem("medicare-token", data.token);
 
         reset();
 
@@ -87,11 +77,7 @@ function Login() {
       }
 
     } catch (error) {
-
-      return {
-        success: false,
-        message: "Server is not responding",
-      };
+      return { success: false, message: error.message || "Server is not responding" };
 
     }
   };
@@ -258,25 +244,49 @@ function Login() {
             </Button>
 
 
-            <Typography
-              textAlign="center"
-              mt={3}
-              color="text.secondary"
-            >
-              Don't have an account?{" "}
+       <Typography
+  textAlign="center"
+  mt={3}
+  color="text.secondary"
+  sx={{mt:1}}
+>
+  Don't have an account?
+</Typography>
 
-              <Typography
-                component="span"
-                color="primary"
-                sx={{
-                  cursor: "pointer",
-                  fontWeight: 600,
-                }}
-              >
-                Sign Up
-              </Typography>
+<Stack
+  direction="row"
+  alignItems="center"
+  sx={{
+    width: "100%",
+    mt: 1.5,
+    justifyContent:'space-between'
+  }}
+>
+  <Link
+    to="/sign-up"
+    style={{
+      color: "#1976d2",
+      textDecoration: "none",
+      fontWeight: 600,
+      display:'block'
+    }}
+  >
+    Sign Up
+  </Link>
 
-            </Typography>
+  <Link
+    to="/forgot-password"
+    style={{
+      color: "#1976d2",
+      textDecoration: "none",
+      fontWeight: 600,
+      display:'block'
+
+    }}
+  >
+    Forgot Password?
+  </Link>
+</Stack>
 
           </Box>
 

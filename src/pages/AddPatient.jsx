@@ -27,6 +27,7 @@ import {
 } from "@mui/icons-material";
 import Sidebar from "../componets/Sidebar";
 import Header from "../componets/Header";
+import { apiRequest } from "../services/api";
 
 /* =========================================================
    ZOD SCHEMA
@@ -152,25 +153,7 @@ function AddPatient() {
       setServerError("");
       setSuccessMessage("");
 
-      const response = await fetch(
-        "http://localhost:2300/api/patients",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(data),
-        }
-      );
-
-      const result = await response.json();
-
-      // Check if API returned an error status
-      if (!response.ok) {
-        throw new Error(
-          result.message || "Failed to add patient."
-        );
-      }
+      await apiRequest("/api/patients", { method: "POST", body: JSON.stringify(data) });
 
       console.log("Patient created:", result);
 

@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   Box,
@@ -30,34 +30,37 @@ import {
 import Header from "../componets/Header";
 import Sidebar from "../componets/Sidebar";
 import { useNavigate } from "react-router";
+import { apiRequest } from "../services/api";
 
-const prescriptionsData = [
-  {
-    id: "RX-1001",
-    patient: "Rahul Sharma",
-    doctor: "Dr. Amit Verma",
-    date: "28 Oct 2026",
-    status: "Issued",
-  },
-  {
-    id: "RX-1002",
-    patient: "Priya Verma",
-    doctor: "Dr. Neha Jain",
-    date: "28 Oct 2026",
-    status: "Draft",
-  },
-  {
-    id: "RX-1003",
-    patient: "Aman Patel",
-    doctor: "Dr. Amit Verma",
-    date: "27 Oct 2026",
-    status: "Issued",
-  },
-];
+const recordId = (record) => record?._id?.toString?.() || record?._id || record?.id || "";
 
 export default function Prescription() {
   const navigate = useNavigate()
   const [search, setSearch] = useState("");
+  const [prescriptionsData, setPrescriptionsData] = useState([]);
+  const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    Promise.all([
+      apiRequest("/api/get-prescription"),
+      apiRequest("/api/patients"),
+      apiRequest("/api/doctors"),
+    ]).then(([{ prescriptions = [] }, { patients = [] }, { doctors = [] }]) => setPrescriptionsData(prescriptions.map((item) => {
+        const patientId = item.patientId?.toString?.() || item.patientId;
+        const doctorId = item.doctorId?.toString?.() || item.doctorId;
+        const patient = patients.find((person) => (person._id?.toString?.() || person._id) === patientId);
+        const doctor = doctors.find((person) => (person._id?.toString?.() || person._id) === doctorId);
+        return {
+          ...item,
+          id: recordId(item),
+          patient: item.patientName || [patient?.firstName, patient?.lastName].filter(Boolean).join(" ") || "—",
+          doctor: item.doctorName || [doctor?.firstName, doctor?.lastName].filter(Boolean).join(" ") || "—",
+          date: item.prescriptionDate || "—",
+          status: item.status || "Issued",
+        };
+      })))
+      .catch((error) => setLoadError(error.message));
+  }, []);
 
   const filteredPrescriptions = prescriptionsData.filter(
     (item) =>
@@ -174,6 +177,7 @@ export default function Prescription() {
       </Paper>
 
       {/* Prescriptions Table */}
+      {loadError && <Typography color="error" sx={{ mb: 2 }}>{loadError}</Typography>}
       <TableContainer component={Paper} variant="outlined">
         <Table>
           <TableHead>
