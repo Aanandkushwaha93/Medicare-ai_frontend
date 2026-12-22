@@ -1,61 +1,37 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
+import { useNavigate } from "react-router";
 
 import {
     AppBar,
     Avatar,
     Badge,
     Box,
-    Card,
-    CardContent,
-    CssBaseline,
-    Divider,
-    Drawer,
     IconButton,
-    List,
-    ListItemButton,
-    ListItemIcon,
-    ListItemText,
     Toolbar,
     Typography,
-    Grid,
-    Paper,
-    Chip,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
     Menu,
     MenuItem,
 } from "@mui/material";
 
 import {
-    Dashboard as DashboardIcon,
-    People,
-    MedicalServices,
-    CalendarMonth,
-    Medication,
-    Assessment,
-    Settings,
-    Logout,
     Notifications,
     Search,
-    MoreVert,
-    TrendingUp,
-    EventAvailable,
-    LocalHospital,
-    PersonAdd,
 } from "@mui/icons-material";
 const drawerWidth = 250;
 
 function Header() {
+    const navigate = useNavigate();
     const [anchorEl, setAnchorEl] = useState(null);
     const handleMenu = (event) => {
         setAnchorEl(event.currentTarget);
     };
     const handleClose = () => {
         setAnchorEl(null);
+    };
+    const handleLogout = () => {
+        localStorage.removeItem("medicare-token");
+        handleClose();
+        navigate("/login");
     };
     return (
         <AppBar
@@ -132,7 +108,7 @@ function Header() {
                     >
                         <MenuItem onClick={handleClose}>Profile</MenuItem>
                         <MenuItem onClick={handleClose}>Settings</MenuItem>
-                        <MenuItem onClick={handleClose}>Logout</MenuItem>
+                        <MenuItem onClick={handleLogout}>Logout</MenuItem>
                     </Menu>
                 </Box>
             </Toolbar>

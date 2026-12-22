@@ -23,6 +23,7 @@ import SaveIcon from "@mui/icons-material/Save";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import Header from "../componets/Header";
 import Sidebar from "../componets/Sidebar";
+import { apiRequest } from "../services/api";
 
 // Zod validation schema
 const doctorSchema = z.object({
@@ -154,22 +155,7 @@ const AddDoctor = () => {
       setServerError("");
       setSuccessMessage("");
 
-      const response = await fetch(
-        "http://localhost:2300/api/doctors",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(data),
-        }
-      );
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.message || "Failed to add doctor");
-      }
+      await apiRequest("/api/doctors", { method: "POST", body: JSON.stringify(data) });
 
       console.log("Doctor created:", result);
       setSuccessMessage("Doctor added successfully!");

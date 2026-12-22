@@ -24,8 +24,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 
 import Header from "../componets/Header";
 import Sidebar from "../componets/Sidebar";
-
-const API_URL = "http://localhost:2300/api";
+import { apiRequest } from "../services/api";
 
 const prescriptionSchema = z.object({
   patientId: z.string().min(1, "Please select patient"),
@@ -89,17 +88,10 @@ function AddPrescription() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [patientResponse, doctorResponse] = await Promise.all([
-          fetch(`${API_URL}/patients`),
-          fetch(`${API_URL}/doctors`),
+        const [patientResult, doctorResult] = await Promise.all([
+          apiRequest("/api/patients"),
+          apiRequest("/api/doctors"),
         ]);
-
-        if (!patientResponse.ok || !doctorResponse.ok) {
-          throw new Error("Failed to fetch data");
-        }
-
-        const patientResult = await patientResponse.json();
-        const doctorResult = await doctorResponse.json();
 
         setPatients(patientResult.patients || []);
         setDoctors(doctorResult.doctors || []);
@@ -117,19 +109,10 @@ function AddPrescription() {
       setLoading(true);
       setMessage("");
 
-      const response = await fetch(`${API_URL}/add-prescription`, {
+      await apiRequest("/api/add-prescription", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify(data),
       });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.message || "Failed to add prescription");
-      }
 
       setMessage("Prescription added successfully!");
       reset(defaultValues);

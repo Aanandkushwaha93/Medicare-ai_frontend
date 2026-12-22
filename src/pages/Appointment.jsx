@@ -32,8 +32,7 @@ import EventNoteIcon from "@mui/icons-material/EventNote";
 
 import Header from "../componets/Header";
 import Sidebar from "../componets/Sidebar";
-
-const API_URL = "http://localhost:2300/api";
+import { apiRequest } from "../services/api";
 
 const Appointmentchema = z.object({
   patientId: z.string().min(1, "Please select a patient"),
@@ -79,13 +78,7 @@ function Appointment() {
   });
 
   const fetchAppointment = async () => {
-    const response = await fetch(`${API_URL}/appointment`);
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.message || "Failed to load Appointment");
-    }
+    const result = await apiRequest("/api/appointment");
 
     setAppointment(
       Array.isArray(result)
@@ -99,25 +92,10 @@ function Appointment() {
       try {
         setServerError("");
 
-        const [patientResponse, doctorResponse] = await Promise.all([
-          fetch(`${API_URL}/patients`),
-          fetch(`${API_URL}/doctors`),
+        const [patientResult, doctorResult] = await Promise.all([
+          apiRequest("/api/patients"),
+          apiRequest("/api/doctors"),
         ]);
-
-        const patientResult = await patientResponse.json();
-        const doctorResult = await doctorResponse.json();
-
-        if (!patientResponse.ok) {
-          throw new Error(
-            patientResult.message || "Failed to load patients"
-          );
-        }
-
-        if (!doctorResponse.ok) {
-          throw new Error(
-            doctorResult.message || "Failed to load doctors"
-          );
-        }
 
         setPatients(
           Array.isArray(patientResult)
@@ -147,19 +125,10 @@ function Appointment() {
       setServerError("");
       setSuccessMessage("");
 
-      const response = await fetch(`${API_URL}/appointment`, {
+      await apiRequest("/api/appointment", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify(data),
       });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.message || "Failed to book appointment");
-      }
 
       reset(defaultValues);
       await fetchAppointment();
