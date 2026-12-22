@@ -29,12 +29,13 @@ import {
 } from "@mui/icons-material";
 import Header from "../componets/Header";
 import Sidebar from "../componets/Sidebar";
-import { Link } from "react-router";
+import { useNavigate } from "react-router";
 import { apiRequest } from "../services/api";
 
 const recordId = (record) => record?._id?.toString?.() || record?._id || record?.id || "";
 
 export default function Prescription() {
+  const navigate = useNavigate()
   const [search, setSearch] = useState("");
   const [prescriptionsData, setPrescriptionsData] = useState([]);
   const [loadError, setLoadError] = useState("");
@@ -107,10 +108,9 @@ export default function Prescription() {
   </Box>
 
   <Button
-    component={Link}
-    to="/addprescription"
     variant="contained"
     startIcon={<Add />}
+    onClick={() => navigate("/addprescription")}
     sx={{
       minWidth: 170,
       whiteSpace: "nowrap",
